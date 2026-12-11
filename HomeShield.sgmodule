@@ -1,0 +1,19 @@
+#!name=Home Shield Panels
+#!desc=Exit IP & leak check, one-tap PacketStream switch, network spy guard, PacketStream data & cost, DNS flush.
+#!category=Home Shield
+#!arguments=GROUP:Everything Else,PROXY:PacketStream,RATE:1.00
+#!arguments-desc=GROUP: the switch group in your profile.\nPROXY: the PacketStream proxy name.\nRATE: what PacketStream charges you per GB in USD, for the cost estimate.
+
+[Panel]
+HS-ExitIP = script-name=hs-exit-ip, title="Exit IP", content="Tap to check", update-interval=900
+HS-Switch = script-name=hs-switch, title="PacketStream", content="Tap to switch", update-interval=60
+HS-Guard = script-name=hs-guard, title="Network Guard", content="Tap to check", update-interval=300
+HS-Usage = script-name=hs-usage, title="PacketStream Usage", content="Tap to refresh", update-interval=300
+HS-DNS = script-name=hs-dns, title="DNS", content="Tap to flush", update-interval=900
+
+[Script]
+hs-exit-ip = type=generic, timeout=20, script-path=https://raw.githubusercontent.com/regigigasss/Surge-home-shield/main/scripts/exit-ip.js, argument=group={{{GROUP}}}
+hs-switch = type=generic, timeout=10, script-path=https://raw.githubusercontent.com/regigigasss/Surge-home-shield/main/scripts/switch.js, argument=group={{{GROUP}}}&proxy={{{PROXY}}}
+hs-guard = type=generic, timeout=10, script-path=https://raw.githubusercontent.com/regigigasss/Surge-home-shield/main/scripts/network-guard.js
+hs-usage = type=generic, timeout=10, script-path=https://raw.githubusercontent.com/regigigasss/Surge-home-shield/main/scripts/usage.js, argument=proxy={{{PROXY}}}&rate={{{RATE}}}
+hs-dns = type=generic, timeout=15, script-path=https://raw.githubusercontent.com/regigigasss/Surge-home-shield/main/scripts/dns.js
