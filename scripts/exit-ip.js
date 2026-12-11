@@ -5,13 +5,23 @@
  * Tap the panel to re-check.
  */
 const args = parseArgs();
-const GROUP = args.group || 'Everything Else';
+const clean = (v) => (v && !/^\{\{\{.*\}\}\}$/.test(v.trim()) ? v.trim() : '');
+const GROUP = clean(args.group) || 'Everything Else';
+const PROXY = 'PacketStream';
 
 (async () => {
   let route = 'DIRECT';
   try {
-    const sel = await api('GET', '/v1/policy_groups/select?group_name=' + encodeURIComponent(GROUP));
-    if (sel && sel.policy) route = sel.policy;
+    const groups = (await api('GET', '/v1/policy_groups')) || {};
+    const norm = (s) => String(s).replace(/\s+/g, '').toLowerCase();
+    const names = Object.keys(groups);
+    const group = groups[GROUP] ? GROUP
+      : names.find((n) => norm(n) === norm(GROUP))
+      || names.find((n) => Array.isArray(groups[n]) && groups[n].some((p) => p && norm(p.name) === norm(PROXY)));
+    if (group) {
+      const sel = await api('GET', '/v1/policy_groups/select?group_name=' + encodeURIComponent(group));
+      if (sel && sel.policy) route = sel.policy;
+    }
   } catch (e) { /* group missing: treat as direct */ }
 
   const home = await lookup('DIRECT');
